@@ -53,4 +53,4 @@ Armstrong Subero — [rv-embedded.com](https://rvembedded.com)
 
 ## License
 
-Apache 2.0 (consistent with Apache NuttX)
+Apache 2.0 
