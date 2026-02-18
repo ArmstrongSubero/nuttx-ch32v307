@@ -1,0 +1,10 @@
+include common/Make.defs
+
+HEAD_ASRC = ch32v307_head.S
+
+CHIP_CSRCS  = ch32v307_start.c
+CHIP_CSRCS += ch32v307_clockconfig.c
+CHIP_CSRCS += ch32v307_clock.c
+CHIP_CSRCS += ch32v307_irq.c
+CHIP_CSRCS += ch32v307_timerisr.c
+CHIP_CSRCS += ch32v307_serial.c

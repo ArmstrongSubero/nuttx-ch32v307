@@ -1,0 +1,74 @@
+/****************************************************************************
+ * boards/risc-v/ch32v307/ch32v307-evt/scripts/ld.script
+ *
+ * Linker script for CH32V307VCT6 on EVT-R1 board.
+ * Flash at 0x00000000 (aliased from 0x08000000 when BOOT0=0)
+ * SRAM at 0x20000000, 64KB
+ ****************************************************************************/
+
+MEMORY
+{
+    flash (rx)  : ORIGIN = 0x00000000, LENGTH = 256K
+    sram  (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
+}
+
+OUTPUT_ARCH("riscv")
+ENTRY(_stext)
+EXTERN(_vectors)
+
+SECTIONS
+{
+    .text : {
+        _stext = ABSOLUTE(.);
+        *(.vectors)
+        *(.vector_table)
+        *(.init)
+        *(.text .text.*)
+        *(.fixup)
+        *(.gnu.warning)
+        *(.rodata .rodata.*)
+        *(.srodata .srodata.*)
+        *(.gnu.linkonce.t.*)
+        *(.gnu.linkonce.r.*)
+        *(.got)
+        *(.gcc_except_table)
+        *(.eh_frame)
+        _etext = ABSOLUTE(.);
+    } > flash
+
+    .init_section : ALIGN(4) {
+        _sinit = ABSOLUTE(.);
+        KEEP(*(SORT_BY_INIT_PRIORITY(.init_array.*) SORT_BY_INIT_PRIORITY(.ctors.*)))
+        KEEP(*(.init_array EXCLUDE_FILE(*crtbegin.o *crtbegin?.o *crtend.o *crtend?.o) .ctors))
+        _einit = ABSOLUTE(.);
+    } > flash
+
+    _eronly = ABSOLUTE(.);
+
+    .data : ALIGN(4) {
+        _sdata = ABSOLUTE(.);
+        PROVIDE(__global_pointer$ = . + 0x800);
+        *(.data .data.*)
+        *(.sdata .sdata.*)
+        *(.sdata2 .sdata2.*)
+        *(.gnu.linkonce.d.*)
+        *(.gnu.linkonce.s.*)
+        CONSTRUCTORS
+        _edata = ABSOLUTE(.);
+    } > sram AT > flash
+
+    .bss : ALIGN(4) {
+        _sbss = ABSOLUTE(.);
+        *(.bss .bss.*)
+        *(.sbss .sbss.*)
+        *(COMMON)
+        _ebss = ABSOLUTE(.);
+    } > sram
+
+    _end = ABSOLUTE(.);
+    _eram = ORIGIN(sram) + LENGTH(sram);
+
+    /* Stabs debugging sections */
+    .stab 0 : { *(.stab) }
+    .stabstr 0 : { *(.stabstr) }
+}
